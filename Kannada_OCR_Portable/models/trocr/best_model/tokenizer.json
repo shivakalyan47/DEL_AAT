@@ -1,0 +1,170 @@
+{
+  "version": "1.0",
+  "truncation": null,
+  "padding": null,
+  "added_tokens": [
+    {
+      "id": 0,
+      "content": "[PAD]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 1,
+      "content": "[BOS]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 2,
+      "content": "[EOS]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    },
+    {
+      "id": 3,
+      "content": "[UNK]",
+      "single_word": false,
+      "lstrip": false,
+      "rstrip": false,
+      "normalized": false,
+      "special": true
+    }
+  ],
+  "normalizer": null,
+  "pre_tokenizer": {
+    "type": "Split",
+    "pattern": {
+      "String": ""
+    },
+    "behavior": "Isolated",
+    "invert": false
+  },
+  "post_processor": {
+    "type": "TemplateProcessing",
+    "single": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      }
+    ],
+    "pair": [
+      {
+        "Sequence": {
+          "id": "A",
+          "type_id": 0
+        }
+      },
+      {
+        "Sequence": {
+          "id": "B",
+          "type_id": 1
+        }
+      }
+    ],
+    "special_tokens": {}
+  },
+  "decoder": null,
+  "model": {
+    "type": "WordLevel",
+    "vocab": {
+      "[PAD]": 0,
+      "[BOS]": 1,
+      "[EOS]": 2,
+      "[UNK]": 3,
+      "-": 4,
+      "ಂ": 5,
+      "ಃ": 6,
+      "ಅ": 7,
+      "ಆ": 8,
+      "ಇ": 9,
+      "ಈ": 10,
+      "ಉ": 11,
+      "ಊ": 12,
+      "ಋ": 13,
+      "ಌ": 14,
+      "ಎ": 15,
+      "ಏ": 16,
+      "ಐ": 17,
+      "ಒ": 18,
+      "ಓ": 19,
+      "ಔ": 20,
+      "ಕ": 21,
+      "ಖ": 22,
+      "ಗ": 23,
+      "ಘ": 24,
+      "ಙ": 25,
+      "ಚ": 26,
+      "ಛ": 27,
+      "ಜ": 28,
+      "ಝ": 29,
+      "ಞ": 30,
+      "ಟ": 31,
+      "ಠ": 32,
+      "ಡ": 33,
+      "ಢ": 34,
+      "ಣ": 35,
+      "ತ": 36,
+      "ಥ": 37,
+      "ದ": 38,
+      "ಧ": 39,
+      "ನ": 40,
+      "ಪ": 41,
+      "ಫ": 42,
+      "ಬ": 43,
+      "ಭ": 44,
+      "ಮ": 45,
+      "ಯ": 46,
+      "ರ": 47,
+      "ಱ": 48,
+      "ಲ": 49,
+      "ಳ": 50,
+      "ವ": 51,
+      "ಶ": 52,
+      "ಷ": 53,
+      "ಸ": 54,
+      "ಹ": 55,
+      "಼": 56,
+      "ಾ": 57,
+      "ಿ": 58,
+      "ೀ": 59,
+      "ು": 60,
+      "ೂ": 61,
+      "ೃ": 62,
+      "ೄ": 63,
+      "ೆ": 64,
+      "ೇ": 65,
+      "ೈ": 66,
+      "ೊ": 67,
+      "ೋ": 68,
+      "ೌ": 69,
+      "್": 70,
+      "ೞ": 71,
+      "ೠ": 72,
+      "ೢ": 73,
+      "ೣ": 74,
+      "೦": 75,
+      "೧": 76,
+      "೨": 77,
+      "೩": 78,
+      "೪": 79,
+      "೫": 80,
+      "೬": 81,
+      "೭": 82,
+      "೮": 83,
+      "೯": 84
+    },
+    "unk_token": "[UNK]"
+  }
+}

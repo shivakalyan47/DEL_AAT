@@ -1,0 +1,17 @@
+# Large archives & model weights (host via GitHub Releases or Hugging Face)
+*.zip
+*.safetensors
+*.pt
+*.pth
+*.bin
+
+# Large image datasets
+Kannada_OCR_Portable/test/images/
+test/images/
+
+# Python / local environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env

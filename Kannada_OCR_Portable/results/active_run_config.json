@@ -1,0 +1,7 @@
+{
+  "seed": 42,
+  "use_cuda": true,
+  "train_n": 15000,
+  "val_n": 1500,
+  "test_n": 1500
+}

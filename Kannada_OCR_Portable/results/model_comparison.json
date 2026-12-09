@@ -1,0 +1,43 @@
+{
+  "trocr": {
+    "model": "TrOCR (Pretrained Handwritten ViT Encoder + 6L Kannada Char Decoder)",
+    "device": "cuda",
+    "train_samples": 15000,
+    "val_samples": 1500,
+    "epochs_run": 5,
+    "batch_size": 16,
+    "encoder_lr": 3e-05,
+    "decoder_lr": 0.0002,
+    "total_params": 113528832,
+    "trainable_params": 113528832,
+    "best_val_cer": 0.03554380553719615,
+    "total_train_time_s": 2501.6807141304016,
+    "peak_mem_gb": 5.7958272,
+    "cer": 0.03518803606773697,
+    "wer": 0.18666666666666668,
+    "exact_acc": 0.8133333333333334,
+    "n_samples": 1500,
+    "inf_time_s": 41.327964544296265,
+    "inf_mem_gb": 0.984425472
+  },
+  "crnn": {
+    "model": "CRNN (5-Block CNN + 2-Layer BiLSTM + CTC)",
+    "device": "cuda",
+    "train_samples": 15000,
+    "val_samples": 1500,
+    "epochs_run": 15,
+    "batch_size": 32,
+    "lr": 0.001,
+    "total_params": 8749266,
+    "trainable_params": 8749266,
+    "best_val_cer": 0.019093779834030992,
+    "total_train_time_s": 2144.0154955387115,
+    "peak_mem_gb": 3.119631872,
+    "cer": 0.01913349461183198,
+    "wer": 0.132,
+    "exact_acc": 0.868,
+    "n_samples": 1500,
+    "inf_time_s": 10.339416027069092,
+    "inf_mem_gb": 0.81255168
+  }
+}

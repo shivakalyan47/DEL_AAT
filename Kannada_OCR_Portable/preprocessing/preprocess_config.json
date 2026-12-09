@@ -1,0 +1,13 @@
+{
+  "trocr_size": 384,
+  "crnn_h": 64,
+  "crnn_max_w": 512,
+  "crnn_downsample": 4,
+  "max_target_len": 40,
+  "max_lbl_len": 32,
+  "ctc_violations": 0,
+  "trocr_vocab_size": 85,
+  "crnn_vocab_size": 82,
+  "roundtrip_ok": 18000,
+  "total_samples": 18000
+}

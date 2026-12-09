@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kannada Handwritten OCR — TrOCR vs CRNN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">ಕ</div>
+        <div>
+          <h1>Kannada Handwritten OCR Comparator</h1>
+          <p class="subtitle">TrOCR (ViT + Kannada Decoder) vs. CRNN (CNN + BiLSTM + CTC)</p>
+        </div>
+      </div>
+      <div class="status-pill-group">
+        <span id="statusBadge" class="pill pill-loading">Checking backend...</span>
+        <span id="deviceBadge" class="pill pill-neutral">Device: —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <!-- Setup Warning Banner (shown only if deliverables aren't extracted yet) -->
+    <section id="setupAlert" class="alert hidden">
+      <div class="alert-content">
+        <strong>Models not loaded yet:</strong>
+        <span id="setupErrorText"></span>
+      </div>
+      <button id="reloadBtn" class="btn btn-secondary" type="button">Reload Models</button>
+    </section>
+
+    <!-- Input Panel -->
+    <section class="card upload-card">
+      <div class="card-header">
+        <h2>1. Upload Handwritten Word Image</h2>
+        <span class="hint">Single Kannada word image (PNG, JPG, WEBP)</span>
+      </div>
+
+      <form id="predictForm" class="upload-layout">
+        <div>
+          <label id="dropZone" class="drop-zone" for="imageInput">
+            <input id="imageInput" name="image" type="file" accept="image/*" hidden />
+            <div id="dropPlaceholder" class="drop-placeholder">
+              <div class="upload-icon">⬆</div>
+              <p><strong>Click to choose</strong> or drag &amp; drop an image here</p>
+              <span>Best with cropped handwritten Kannada words</span>
+            </div>
+            <div id="previewWrapper" class="preview-wrapper hidden">
+              <img id="imagePreview" alt="Uploaded handwritten word preview" />
+              <div class="preview-meta">
+                <span id="fileNameLabel">—</span>
+                <span id="imageDimsLabel">—</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="controls-col">
+          <div class="field">
+            <label for="groundTruthInput">
+              Original Text (Ground Truth) <span class="optional-tag">Optional</span>
+            </label>
+            <input
+              id="groundTruthInput"
+              name="ground_truth"
+              type="text"
+              class="kannada-input"
+              placeholder="e.g., ನಮಸ್ಕಾರ"
+              autocomplete="off"
+            />
+            <p class="field-help">
+              Enter the actual Kannada word to compute live Character Accuracy, CER, WER,
+              Exact Match, and character-level diff against both models.
+            </p>
+          </div>
+
+          <div class="action-row">
+            <button id="predictBtn" class="btn btn-primary" type="submit" disabled>
+              Run Both Models &amp; Compare
+            </button>
+            <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+          </div>
+
+          <div id="modelSpecs" class="specs-strip">
+            <div><span class="spec-label">TrOCR Params</span><strong id="trocrParams">—</strong></div>
+            <div><span class="spec-label">CRNN Params</span><strong id="crnnParams">—</strong></div>
+            <div><span class="spec-label">Model Dir</span><strong id="modelDirLabel">—</strong></div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Comparison Result Section -->
+    <section id="resultsSection" class="results-section hidden">
+      <div id="winnerBanner" class="winner-banner hidden"></div>
+
+      <div class="cards-two-col">
+        <!-- TrOCR Card -->
+        <article class="card model-card">
+          <div class="card-header">
+            <div>
+              <span class="model-tag tag-trocr">Model A</span>
+              <h3>TrOCR</h3>
+            </div>
+            <span id="trocrLatency" class="pill pill-neutral">— ms</span>
+          </div>
+
+          <div class="prediction-box">
+            <div class="prediction-label-row">
+              <span>Predicted Kannada Text</span>
+              <button class="btn-copy" data-copy-target="trocrPredText" type="button">Copy</button>
+            </div>
+            <div id="trocrPredText" class="kannada-output">—</div>
+          </div>
+
+          <div id="trocrMetricsBox" class="metrics-box hidden">
+            <div class="accuracy-bar-row">
+              <span>Character Accuracy</span>
+              <strong id="trocrCharAcc">—</strong>
+            </div>
+            <div class="progress-track">
+              <div id="trocrAccBar" class="progress-fill trocr-fill" style="width: 0%"></div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-cell"><span>CER</span><strong id="trocrCer">—</strong></div>
+              <div class="metric-cell"><span>WER</span><strong id="trocrWer">—</strong></div>
+              <div class="metric-cell"><span>Exact Match</span><strong id="trocrExact">—</strong></div>
+            </div>
+            <div class="diff-block">
+              <span class="diff-label">Character Diff vs Original:</span>
+              <div id="trocrDiff" class="diff-strip kannada-text"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CRNN Card -->
+        <article class="card model-card">
+          <div class="card-header">
+            <div>
+              <span class="model-tag tag-crnn">Model B</span>
+              <h3>CRNN (CTC)</h3>
+            </div>
+            <span id="crnnLatency" class="pill pill-neutral">— ms</span>
+          </div>
+
+          <div class="prediction-box">
+            <div class="prediction-label-row">
+              <span>Predicted Kannada Text</span>
+              <button class="btn-copy" data-copy-target="crnnPredText" type="button">Copy</button>
+            </div>
+            <div id="crnnPredText" class="kannada-output">—</div>
+          </div>
+
+          <div id="crnnMetricsBox" class="metrics-box hidden">
+            <div class="accuracy-bar-row">
+              <span>Character Accuracy</span>
+              <strong id="crnnCharAcc">—</strong>
+            </div>
+            <div class="progress-track">
+              <div id="crnnAccBar" class="progress-fill crnn-fill" style="width: 0%"></div>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-cell"><span>CER</span><strong id="crnnCer">—</strong></div>
+              <div class="metric-cell"><span>WER</span><strong id="crnnWer">—</strong></div>
+              <div class="metric-cell"><span>Exact Match</span><strong id="crnnExact">—</strong></div>
+            </div>
+            <div class="diff-block">
+              <span class="diff-label">Character Diff vs Original:</span>
+              <div id="crnnDiff" class="diff-strip kannada-text"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Preprocessed Views -->
+      <details class="card preprocessed-card">
+        <summary>Inspect Preprocessed Model Inputs (384×384 TrOCR vs 64×512 CRNN)</summary>
+        <div class="preprocessed-grid">
+          <div>
+            <p class="prep-title">TrOCR Input (384×384 RGB Letterbox)</p>
+            <img id="trocrPrepImg" alt="TrOCR preprocessed input" />
+          </div>
+          <div>
+            <p class="prep-title">CRNN Input (64×512 Grayscale Right-Padded)</p>
+            <img id="crnnPrepImg" alt="CRNN preprocessed input" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Session History -->
+    <section id="historySection" class="card hidden">
+      <div class="card-header">
+        <h2>2. Recent Predictions (This Session)</h2>
+        <button id="clearHistoryBtn" class="btn btn-ghost btn-sm" type="button">Clear History</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Original</th>
+              <th>TrOCR Pred</th>
+              <th>CRNN Pred</th>
+              <th>TrOCR Acc / CER</th>
+              <th>CRNN Acc / CER</th>
+              <th>Faster</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Saved Test Benchmark Table -->
+    <section id="benchmarkSection" class="card hidden">
+      <div class="card-header">
+        <h2>3. Saved Held-Out Test Benchmark</h2>
+        <span id="benchmarkPartitionLabel" class="hint">From results/model_comparison.csv</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>TrOCR</th>
+              <th>CRNN</th>
+            </tr>
+          </thead>
+          <tbody id="benchmarkBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

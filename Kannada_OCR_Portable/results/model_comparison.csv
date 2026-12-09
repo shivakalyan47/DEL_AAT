@@ -1,0 +1,10 @@
+Metric,TrOCR,CRNN
+CER (%),3.52,1.91
+WER (%),18.67,13.2
+Exact Word Accuracy (%),81.33,86.8
+Training Time (s),2501.68,2144.02
+"Test Inference Time (s, N=1500)",41.33,10.34
+Inference Latency (ms/image),27.55,6.89
+Total Parameters,113528832.0,8749266.0
+Train Peak GPU Memory (GB),5.8,3.12
+Test Peak GPU Memory (GB),0.98,0.81
